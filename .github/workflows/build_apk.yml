@@ -43,22 +43,26 @@ jobs:
           path: android_app/app/build/outputs/apk/debug/app-debug.apk
 
       - name: Decode Keystore & Build Signed Release AAB + APK (if secrets configured)
-        if: ${{ secrets.KEYSTORE_BASE64 != '' }}
         working-directory: android_app
         env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
-          echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > release-keystore.jks
-          KEYSTORE_FILE="$PWD/release-keystore.jks" gradle bundleRelease assembleRelease --no-daemon
-          rm -f release-keystore.jks
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > release-keystore.jks
+            KEYSTORE_FILE="$PWD/release-keystore.jks" gradle bundleRelease assembleRelease --no-daemon
+            rm -f release-keystore.jks
+          else
+            echo "KEYSTORE_BASE64 secret not set; skipping release AAB/APK."
+          fi
 
       - name: Upload Signed AAB & Release APK Artifacts
-        if: ${{ secrets.KEYSTORE_BASE64 != '' }}
         uses: actions/upload-artifact@v4
         with:
           name: RR-Insurance-Suite-Release
+          if-no-files-found: ignore
           path: |
             android_app/app/build/outputs/bundle/release/app-release.aab
             android_app/app/build/outputs/apk/release/app-release.apk
