@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+  <title>Login — RR Enterprises Motor Insurance</title>
+  <style>
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body {
+      margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); color: #0f172a; padding: 20px;
+    }
+    .box {
+      width: 100%; max-width: 400px; background: #fff; border-radius: 14px; padding: 28px;
+      box-shadow: 0 20px 45px rgba(0,0,0,0.35);
+    }
+    h1 { margin: 0 0 6px; font-size: 20px; color: #0f172a; }
+    p.sub { margin: 0 0 20px; font-size: 13px; color: #64748b; }
+    label { display: block; font-size: 12px; font-weight: 600; color: #334155; margin-bottom: 5px; }
+    input {
+      width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px;
+      font-size: 14px; margin-bottom: 14px;
+    }
+    button {
+      width: 100%; padding: 11px; border: none; border-radius: 8px; background: #1d4ed8;
+      color: #fff; font-size: 14px; font-weight: 600; cursor: pointer;
+    }
+    button:hover { background: #1e40af; }
+    .err {
+      background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5;
+      padding: 9px 12px; border-radius: 8px; font-size: 13px; margin-bottom: 14px; display: none;
+    }
+    .hint { margin-top: 14px; font-size: 12px; color: #64748b; text-align: center; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <div style="display:flex; align-items:center; gap:12px; margin-bottom:16px;">
+      <img src="/icon.svg" alt="RR Logo" style="width:48px; height:48px; border-radius:12px; flex-shrink:0;" />
+      <div>
+        <h1 style="margin:0;">RR ENTERPRISES</h1>
+        <p class="sub" style="margin:2px 0 0;">Motor Insurance Suite — Sign In</p>
+      </div>
+    </div>
+    <div id="errBox" class="err"></div>
+    <form onsubmit="doLogin(event)">
+      <label>Username</label>
+      <input type="text" id="username" value="admin" required autofocus />
+      <label>Password</label>
+      <input type="password" id="password" placeholder="Enter password" required />
+      <button type="submit">Sign In</button>
+    </form>
+    <div class="hint">Default Login: <strong>admin</strong> / <strong>admin123</strong></div>
+  </div>
+  <script>
+    async function doLogin(e) {
+      e.preventDefault();
+      const errBox = document.getElementById('errBox');
+      errBox.style.display = 'none';
+      const res = await fetch('/api/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          username: document.getElementById('username').value,
+          password: document.getElementById('password').value
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        errBox.textContent = data.error || 'Login failed';
+        errBox.style.display = 'block';
+        return;
+      }
+      window.location.href = '/';
+    }
+  </script>
+</body>
+</html>

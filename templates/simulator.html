@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Android APK Simulator — RR Insurance Suite</title>
+  <style>
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body {
+      margin: 0; min-height: 100vh; background: #0f172a; color: #e2e8f0;
+      display: flex; flex-direction: column; align-items: center; padding: 16px;
+    }
+    .toolbar {
+      display: flex; gap: 10px; align-items: center; flex-wrap: wrap;
+      margin-bottom: 14px; background: #1e293b; padding: 10px 16px;
+      border-radius: 12px; border: 1px solid #334155;
+    }
+    .toolbar strong { font-size: 14px; color: #fff; margin-right: 6px; }
+    .toolbar button, .toolbar select {
+      background: #334155; color: #fff; border: 1px solid #475569;
+      padding: 6px 12px; border-radius: 8px; font-size: 12px; cursor: pointer; font-weight: 600;
+    }
+    .toolbar button:hover { background: #1d4ed8; border-color: #1d4ed8; }
+    .phone {
+      background: #020617; border-radius: 38px; padding: 14px;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.65), inset 0 0 0 2px #334155;
+      display: flex; flex-direction: column; align-items: center;
+      transition: width 0.2s ease;
+    }
+    .screen-wrap {
+      width: 390px; height: 760px; background: #fff; border-radius: 26px;
+      overflow: hidden; display: flex; flex-direction: column;
+      transition: width 0.2s ease, height 0.2s ease;
+    }
+    .android-status {
+      height: 28px; background: #0f172a; color: #fff; font-size: 11px; font-weight: 600;
+      display: flex; align-items: center; justify-content: space-between; padding: 0 16px;
+      flex-shrink: 0;
+    }
+    .notch {
+      width: 12px; height: 12px; background: #020617; border-radius: 50%;
+      border: 2px solid #1e293b;
+    }
+    iframe {
+      flex: 1; width: 100%; border: none; background: #f1f5f9;
+    }
+    .android-nav {
+      height: 38px; background: #0f172a; display: flex; align-items: center;
+      justify-content: space-around; flex-shrink: 0; border-top: 1px solid #1e293b;
+    }
+    .nav-btn {
+      background: none; border: none; color: #cbd5e1; font-size: 15px;
+      cursor: pointer; padding: 6px 18px; border-radius: 8px;
+    }
+    .nav-btn:hover { background: #1e293b; color: #fff; }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <strong>Android APK Simulator (Live App)</strong>
+    <select id="sizeSelect" onchange="setSize()">
+      <option value="390x760" selected>Phone (390 × 760)</option>
+      <option value="360x700">Compact Phone (360 × 700)</option>
+      <option value="768x820">Android Tablet (768 × 820)</option>
+    </select>
+    <button onclick="reloadFrame()">Reload App</button>
+    <button onclick="window.open('/', '_blank')">Open Desktop View</button>
+  </div>
+
+  <div class="phone">
+    <div class="screen-wrap" id="screenWrap">
+      <div class="android-status">
+        <span id="clock">12:00</span>
+        <div class="notch"></div>
+        <span>5G &nbsp; 100%</span>
+      </div>
+      <iframe id="appFrame" src="/"></iframe>
+      <div class="android-nav">
+        <button class="nav-btn" title="Back" onclick="goBack()">&#9664;</button>
+        <button class="nav-btn" title="Home" onclick="goHome()">&#9679;</button>
+        <button class="nav-btn" title="Reload" onclick="reloadFrame()">&#9632;</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function updateClock() {
+      const now = new Date();
+      document.getElementById('clock').textContent = now.toTimeString().slice(0, 5);
+    }
+    updateClock();
+    setInterval(updateClock, 15000);
+
+    function setSize() {
+      const [w, h] = document.getElementById('sizeSelect').value.split('x');
+      const wrap = document.getElementById('screenWrap');
+      wrap.style.width = w + 'px';
+      wrap.style.height = h + 'px';
+    }
+    function goBack() {
+      try { document.getElementById('appFrame').contentWindow.history.back(); } catch (e) {}
+    }
+    function goHome() {
+      document.getElementById('appFrame').src = '/';
+    }
+    function reloadFrame() {
+      try { document.getElementById('appFrame').contentWindow.location.reload(); }
+      catch (e) { goHome(); }
+    }
+  </script>
+</body>
+</html>
